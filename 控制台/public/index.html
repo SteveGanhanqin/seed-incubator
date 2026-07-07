@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌱 种子孵化器</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">Claude Code Ecosystem</div>
+    <h2>🌱 种子孵化器</h2>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-view="seeds">
+      <span class="icon">🌱</span> 种子库
+      <span class="badge-count" id="seed-count-nav">126</span>
+    </button>
+    <button class="nav-item" data-view="clearings">
+      <span class="icon">🏗️</span> 开垦
+      <span class="badge-count" id="clearing-count-nav">5</span>
+    </button>
+    <button class="nav-item" data-view="forests">
+      <span class="icon">🌳</span> 森林
+      <span class="badge-count" id="forest-count-nav">0</span>
+    </button>
+    <button class="nav-item" data-view="store">
+      <span class="icon">🌐</span> 商店
+      <span class="badge-count" id="store-count-nav">0</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    Seed Incubator v1.0
+  </div>
+</aside>
+
+<!-- 主内容 -->
+<main class="main">
+  <!-- 种子库视图 -->
+  <section id="view-seeds" class="view active">
+    <div class="topbar">
+      <h1>🌱 种子库</h1>
+      <span class="subtitle">浏览、搜索、同步你的能力组件</span>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search" id="seed-search" placeholder="搜索种子名称、描述、分类...">
+        </div>
+        <select class="filter-select" id="seed-type-filter">
+          <option value="">全部类型</option>
+          <option value="rule">📋 Rules</option>
+          <option value="agent">🤖 Agents</option>
+          <option value="skill">⚡ Skills</option>
+          <option value="command">⌨️ Commands</option>
+          <option value="workflow">🔧 Workflows</option>
+        </select>
+        <button class="btn secondaryBtn" id="btn-sync">🔄 同步</button>
+      </div>
+      <div class="chips" id="scenario-chips"></div>
+      <div class="counter" id="seed-counter"></div>
+      <div class="seed-groups" id="seed-groups"></div>
+    </div>
+  </section>
+
+  <!-- 开垦视图 -->
+  <section id="view-clearings" class="view">
+    <div class="topbar">
+      <h1>🏗️ 开垦</h1>
+      <span class="subtitle">识别场景模式，找到合适的种子组合</span>
+    </div>
+    <div class="content">
+      <div class="clearing-grid" id="clearing-grid"></div>
+    </div>
+  </section>
+
+  <!-- 森林视图 -->
+  <section id="view-forests" class="view">
+    <div class="topbar">
+      <h1>🌳 森林</h1>
+      <span class="subtitle">将种子组合成可一键触发的场景</span>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <button class="btn primaryBtn" id="btn-new-forest">＋ 培育新森林</button>
+      </div>
+      <div class="forest-grid" id="forest-grid"></div>
+    </div>
+  </section>
+
+  <!-- 商店视图 -->
+  <section id="view-store" class="view">
+    <div class="topbar">
+      <h1>🌐 种子商店</h1>
+      <span class="subtitle">发现外部可用的种子，一键安装到本地</span>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search" id="store-search" placeholder="搜索商店种子...">
+        </div>
+        <button class="btn primaryBtn" id="btn-store-sync" style="display:none">🛒 进货</button>
+      </div>
+      <div class="counter" id="store-counter"></div>
+      <div class="seed-groups" id="store-groups"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 种子详情滑出面板 -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+<aside class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <h3 id="detail-title"></h3>
+    <button class="btn-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</aside>
+
+<!-- 同步弹窗 -->
+<dialog id="sync-dialog">
+  <div class="dialog-header">
+    <h3>🔄 同步种子库</h3>
+    <button class="btn-close" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <div class="dialog-body" id="sync-content"></div>
+  <div class="dialog-footer">
+    <button class="btn secondaryBtn" onclick="document.getElementById('sync-dialog').close()">取消</button>
+    <button class="btn primaryBtn" id="btn-sync-apply" style="display:none">确认入库</button>
+  </div>
+</dialog>
+
+<!-- 森林编辑弹窗 -->
+<dialog id="forest-dialog">
+  <div class="dialog-header">
+    <h3 id="forest-dialog-title">🌳 培育新森林</h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn secondaryBtn smallBtn" id="btn-from-clearing" style="display:none">📋 从场景模板创建</button>
+      <button class="btn-close" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+  </div>
+  <div class="dialog-body" id="forest-dialog-body"></div>
+  <div class="dialog-footer">
+    <button class="btn secondaryBtn" onclick="document.getElementById('forest-dialog').close()">取消</button>
+    <button class="btn primaryBtn" id="btn-forest-save">💾 保存</button>
+  </div>
+</dialog>
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
